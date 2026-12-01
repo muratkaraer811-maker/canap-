@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0e0c0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Canapé">
+<title>Canapé</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0c0e;--panel:#1a161a;--line:#2e2730;--ink:#f6eef2;--mute:#9c8a94;--acc:#ff4f8b;--acc2:#ff8fb5;color-scheme:dark;
+  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}
+input{background:#080708;border:1px solid var(--line);border-radius:22px;padding:11px 16px;font-size:16px;width:100%}
+input:focus{outline:none;border-color:var(--acc)}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:13px 18px;font-weight:600;cursor:pointer;min-height:48px;white-space:nowrap}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.icon{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;background:none;cursor:pointer;border-radius:50%}
+.icon svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hidden{display:none!important}
+
+/* ---------- Accueil ---------- */
+#home{min-height:100%;display:grid;place-items:center;padding:calc(24px + var(--st)) 20px calc(24px + var(--sb))}
+.card{width:min(420px,100%)}
+.couch{display:block;width:150px;margin:0 0 18px}
+.logo{font-size:46px;font-weight:800;line-height:1;margin:0 0 6px;letter-spacing:-1px}
+.logo span{color:var(--acc)}
+.sub{color:var(--mute);margin:0 0 28px}
+.field label{display:block;font-size:14px;color:var(--mute);margin:0 0 6px 4px}
+.field input{border-radius:14px;padding:13px 16px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:20px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.row{display:flex;gap:8px}
+.row input{border-radius:14px}
+.row .btn.ghost{padding:13px 14px;flex:none}
+.pick{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.pick .av{width:68px;height:68px;font-size:26px;background:var(--panel);border:2px dashed var(--line);cursor:pointer;padding:0}
+.pick .av.has{border:2px solid var(--acc)}
+.pick small{color:var(--mute)}
+.err{color:var(--acc2);font-size:14px;min-height:20px;margin-top:10px}
+
+/* ---------- Salon (mobile d'abord) ---------- */
+#room{position:fixed;top:0;left:0;right:0;height:100%;height:100dvh;display:flex;flex-direction:column;will-change:transform}
+body.inroom{overflow:hidden;position:fixed;inset:0}
+#room.kb .top{display:none}
+#room.kb #form{padding-bottom:8px}
+.top{display:flex;align-items:center;gap:4px;padding:calc(4px + var(--st)) 6px 4px;flex:none}
+.top .logo{font-size:22px;margin:0 6px 0 8px}
+.code{font-size:14px;color:var(--mute);background:var(--panel);border-radius:999px;padding:5px 11px;border:0;cursor:pointer}
+.code b{color:var(--ink)}
+.spacer{flex:1}
+.count{position:relative}
+.count b{position:absolute;top:4px;right:2px;background:var(--acc);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+
+.player{position:relative;width:100%;aspect-ratio:16/9;background:#000;flex:none}
+.player iframe,.player>#yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);padding:20px;font-size:15px}
+.empty button{margin-top:12px}
+.status{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;font-size:13px;padding:4px 10px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none}
+.status.show{opacity:1}
+
+.chat{flex:1;display:flex;flex-direction:column;min-height:0}
+#msgs{flex:1;overflow-y:auto;padding:14px 12px 6px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
+.m{display:flex;align-items:flex-end;gap:8px;max-width:86%}
+.av{border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#0e0c0e;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.m .av{width:32px;height:32px;font-size:14px}
+.m .b{background:var(--panel);border-radius:18px 18px 18px 6px;padding:8px 13px;overflow-wrap:anywhere}
+.m .n{display:block;font-size:12px;font-weight:700;margin-bottom:1px;color:var(--acc2)}
+.m.me{align-self:flex-end;flex-direction:row-reverse}
+.m.me .b{background:var(--acc);color:#fff;border-radius:18px 18px 6px 18px}
+.m.me .n{display:none}
+.m.cont .n{display:none}
+.m.cont{margin-top:-2px}
+.at{font-weight:700;color:var(--acc2)}
+.m.me .at{color:#fff;text-decoration:underline}
+.m.ping .b{box-shadow:0 0 0 2px var(--acc2)}
+.net{background:#d81b60;color:#fff;font-size:13px;text-align:center;padding:6px;flex:none}
+.sys{align-self:center;color:var(--mute);font-size:13px;padding:4px 0;text-align:center}
+.typing{font-size:12px;color:var(--mute);padding:0 16px;height:18px}
+#form{position:relative;display:flex;align-items:center;gap:6px;padding:6px 8px calc(8px + var(--sb));border-top:1px solid var(--line);background:var(--bg);flex:none}
+#form .send{background:var(--acc);color:#fff}
+#form .send:disabled{background:var(--panel);color:var(--mute)}
+#form .plus,#form .atb{background:var(--panel)}
+#form .atb{width:40px;height:40px;font-weight:800;font-size:18px}
+#form input:disabled{opacity:.5}
+.mentions{position:absolute;left:8px;right:8px;bottom:calc(100% + 4px);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;display:flex;flex-direction:column;max-height:220px;overflow:auto;box-shadow:0 -8px 24px rgba(0,0,0,.45);z-index:5}
+.mentions button{display:flex;align-items:center;gap:10px;background:none;border:0;padding:8px;border-radius:10px;text-align:left;min-height:44px;cursor:pointer}
+.mentions button.sel,.mentions button:hover{background:#080708}
+.mentions .av{width:30px;height:30px;font-size:13px}
+
+/* ---------- Réactions, réponses, emojis volants ---------- */
+.col{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.m.me .col{align-items:flex-end}
+.b{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .15s}
+.m.press .b{transform:scale(.96)}
+.m.flash .b{animation:flash 1.2s}
+@keyframes flash{30%{box-shadow:0 0 0 3px var(--acc)}}
+.rxs{display:flex;gap:4px;flex-wrap:wrap;margin-top:-6px;padding:0 6px;position:relative}
+.rxs:empty{display:none}
+.rxs button{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:13px;min-height:26px;cursor:pointer;color:var(--ink)}
+.rxs button.mine{border-color:var(--acc);background:#3a1626}
+.q{display:block;border-left:3px solid var(--acc);background:rgba(255,255,255,.07);border-radius:8px;padding:4px 8px;margin:2px 0 5px;font-size:13px;cursor:pointer}
+.m.me .q{border-left-color:#fff;background:rgba(0,0,0,.18)}
+.q b{display:block;font-size:12px}
+.q span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85;max-width:60vw}
+.replybar{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-top:1px solid var(--line);background:var(--panel);flex:none}
+.replybar>div{flex:1;border-left:3px solid var(--acc);padding-left:10px;font-size:14px;overflow:hidden}
+.replybar b{display:block;color:var(--acc2);font-size:13px}
+.replybar span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+.tray{display:flex;gap:6px;overflow-x:auto;padding:8px;border-top:1px solid var(--line);flex:none;scrollbar-width:none}
+.tray button{font-size:26px;background:var(--panel);border:0;border-radius:12px;min-width:48px;height:48px;cursor:pointer;flex:none;transition:transform .1s}
+.tray button:active{transform:scale(.85)}
+.floats{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:8}
+.fl{position:absolute;bottom:-50px;line-height:1;animation:fly var(--t,2.6s) ease-out forwards;will-change:transform,opacity}
+@keyframes fly{0%{transform:translate(0,0) scale(.5);opacity:0}12%{opacity:1;transform:translate(calc(var(--dx)*.2),-30px) scale(1)}100%{transform:translate(var(--dx),calc(-1*var(--h))) scale(1.15);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fl{--t:1.2s}}
+.qprev{background:var(--bg);border-radius:12px;padding:10px 12px;margin-bottom:14px;color:var(--mute);font-size:14px;max-height:84px;overflow:hidden;overflow-wrap:anywhere}
+.qprev b{color:var(--acc2);display:block;font-size:13px}
+.rx{display:flex;gap:6px;margin-bottom:14px}
+.rx button{font-size:28px;background:var(--bg);border:2px solid transparent;border-radius:14px;flex:1;height:56px;cursor:pointer}
+.rx button.mine{border-color:var(--acc)}
+
+/* ---------- Feuilles (bas d'écran) ---------- */
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet{width:min(560px,100%);background:var(--panel);border-radius:22px 22px 0 0;padding:10px 18px calc(18px + var(--sb));animation:up .22s ease-out}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h2{font-size:20px;margin:0 0 14px}
+.sheet input{border-radius:14px;margin-bottom:10px}
+.sheet .row .btn{flex:1}
+.ulist{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:10px}
+.ulist li{display:flex;align-items:center;gap:10px}
+.ulist .av{width:36px;height:36px}
+.ulist small{color:var(--mute)}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+
+.toast{position:fixed;top:calc(12px + var(--st));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+
+/* ---------- Ordi : vidéo à gauche, chat à droite ---------- */
+@media (min-width:900px){
+  #room{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto 1fr}
+  #room.kb .top{display:flex}
+  .top{grid-column:1/-1;padding:10px 16px;border-bottom:1px solid var(--line)}
+  .stage{padding:16px;overflow:auto}
+  .player{border-radius:16px;overflow:hidden}
+  .chat{border-left:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+
+<!-- ACCUEIL -->
+<section id="home">
+  <div class="card">
+    <svg class="couch" viewBox="0 0 160 90" aria-hidden="true">
+      <rect x="22" y="8" width="116" height="42" rx="14" fill="#ff4f8b"/>
+      <rect x="10" y="38" width="140" height="32" rx="12" fill="#e8397a"/>
+      <rect x="4" y="30" width="26" height="42" rx="12" fill="#ff8fb5"/>
+      <rect x="130" y="30" width="26" height="42" rx="12" fill="#ff8fb5"/>
+      <rect x="20" y="70" width="8" height="12" rx="2" fill="#b5577d"/>
+      <rect x="132" y="70" width="8" height="12" rx="2" fill="#b5577d"/>
+      <path d="M68 20 L68 36 L82 28 Z" fill="#fff"/>
+    </svg>
+    <h1 class="logo">Canap<span>é</span></h1>
+    <p class="sub">YouTube avec tes potes, en même temps, avec un chat.</p>
+    <div class="pick">
+      <button type="button" class="av" id="avBtn" aria-label="Choisir ma photo">+</button>
+      <div><b>Ta photo de profil</b><br><small>Touche le rond pour en choisir une</small></div>
+    </div>
+    <input type="file" id="avFile" accept="image/*" hidden>
+    <div class="field">
+      <label for="pseudo">Ton pseudo</label>
+      <input id="pseudo" maxlength="20" placeholder="ex : Mumu" autocomplete="nickname" enterkeyhint="go">
+    </div>
+    <div style="height:12px"></div>
+    <button class="btn" id="create" style="width:100%">Créer un salon</button>
+    <div class="or" id="orTxt">ou rejoindre</div>
+    <div class="row">
+      <input id="code" maxlength="32" placeholder="Code du salon" autocapitalize="off" autocorrect="off" enterkeyhint="go">
+      <button class="btn ghost" id="join">Rejoindre</button>
+    </div>
+    <div class="err" id="err"></div>
+  </div>
+</section>
+
+<!-- SALON -->
+<section id="room" class="hidden">
+  <div class="top">
+    <h1 class="logo">Canap<span>é</span></h1>
+    <button class="code" id="codeBtn">Salon <b id="roomCode"></b></button>
+    <span class="spacer"></span>
+    <button class="icon" id="shareBtn" aria-label="Inviter">
+      <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+    </button>
+    <button class="icon count" id="usersBtn" aria-label="Personnes dans le salon">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <b id="userCount">1</b>
+    </button>
+  </div>
+  <div class="net hidden" id="net">Connexion perdue, reconnexion…</div>
+
+  <div class="stage">
+    <div class="player">
+      <div id="yt"></div>
+      <div class="empty" id="empty">
+        <div>Aucune vidéo pour l'instant<br><button class="btn" id="emptyAdd">Mettre une vidéo</button></div>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+
+  <div class="chat">
+    <div id="msgs"></div>
+    <div class="typing" id="typing"></div>
+    <div class="replybar hidden" id="replyBar">
+      <div><b id="replyName"></b><span id="replyText"></span></div>
+      <button type="button" class="icon" id="replyClose" aria-label="Annuler la réponse">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="tray hidden" id="tray"></div>
+    <form id="form" autocomplete="off">
+      <div class="mentions hidden" id="mentions"></div>
+      <button type="button" class="icon plus" id="addBtn" aria-label="Mettre une vidéo">
+        <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>
+      </button>
+      <button type="button" class="icon atb" id="atBtn" aria-label="Mentionner quelqu'un">@</button>
+      <button type="button" class="icon atb" id="emoBtn" aria-label="Emojis volants">😂</button>
+      <input id="text" placeholder="Écris un message…" maxlength="500" enterkeyhint="send">
+      <button class="icon send" id="sendBtn" aria-label="Envoyer" disabled>
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- Feuille : mettre une vidéo -->
+<div class="veil hidden" id="videoSheet">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2>Mettre une vidéo</h2>
+    <form id="urlForm">
+      <input id="url" placeholder="Colle un lien YouTube" inputmode="url" autocapitalize="off" autocorrect="off" enterkeyhint="go">
+      <div class="row">
+        <button type="button" class="btn ghost" id="pasteBtn">Coller</button>
+        <button class="btn">Lancer pour tous</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Feuille : actions sur un message -->
+<div class="veil hidden" id="msgSheet">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="qprev" id="msgPrev"></div>
+    <div class="rx" id="rxRow"></div>
+    <div class="row">
+      <button class="btn ghost" id="copyMsg" style="flex:1">Copier</button>
+      <button class="btn" id="replyMsg" style="flex:1">Répondre</button>
+    </div>
+  </div>
+</div>
+
+<!-- Feuille : personnes -->
+<div class="veil hidden" id="usersSheet">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2>Dans le salon</h2>
+    <ul class="ulist" id="ulist"></ul>
+    <div class="row">
+      <button class="btn ghost" id="photoBtn" style="flex:1">Changer ma photo</button>
+      <button class="btn" id="inviteBtn" style="flex:1">Inviter</button>
+    </div>
+  </div>
+</div>
+
+<div class="floats" id="floats"></div>
+<div class="toast" id="toast"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
